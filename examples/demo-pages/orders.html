@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>GUI2CLI Demo | Orders</title>
+    <style>
+      :root {
+        font-family: "Segoe UI", sans-serif;
+        color: #111827;
+        background:
+          radial-gradient(circle at top left, rgba(251, 191, 36, 0.2), transparent 35%),
+          linear-gradient(180deg, #f9fafb, #eff6ff);
+      }
+
+      body {
+        margin: 0;
+        padding: 40px 20px;
+      }
+
+      .shell {
+        max-width: 960px;
+        margin: 0 auto;
+        display: grid;
+        gap: 20px;
+      }
+
+      .panel {
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 20px 50px rgba(15, 23, 42, 0.1);
+        padding: 24px;
+      }
+
+      form {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 16px;
+        align-items: end;
+      }
+
+      label {
+        display: grid;
+        gap: 6px;
+        font-weight: 600;
+      }
+
+      input,
+      select,
+      button {
+        padding: 12px 14px;
+        border-radius: 12px;
+        border: 1px solid #cbd5e1;
+        font-size: 0.95rem;
+      }
+
+      button {
+        background: #1d4ed8;
+        color: white;
+        border: 0;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+
+      th,
+      td {
+        padding: 12px;
+        border-bottom: 1px solid #e5e7eb;
+        text-align: left;
+      }
+
+      .summary {
+        color: #475569;
+        font-weight: 600;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="shell">
+      <section class="panel">
+        <h1>Orders</h1>
+        <p>Filter the order list by customer name or status.</p>
+        <form id="orders-filter-form">
+          <label for="search">Search Orders</label>
+          <input id="search" name="search" type="search" placeholder="Customer or order id" />
+
+          <label for="status">Status</label>
+          <select id="status" name="status">
+            <option value="">Any status</option>
+            <option value="pending">Pending</option>
+            <option value="paid">Paid</option>
+            <option value="shipped">Shipped</option>
+          </select>
+
+          <button type="submit" data-testid="search-orders">Search</button>
+        </form>
+      </section>
+
+      <section class="panel">
+        <p id="summary" class="summary">Showing 4 results.</p>
+        <table id="orders-table">
+          <thead>
+            <tr>
+              <th>Order ID</th>
+              <th>Customer</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </section>
+    </main>
+
+    <script>
+      const rows = [
+        { id: 'ORD-100', customer: 'Alex Harper', status: 'pending' },
+        { id: 'ORD-101', customer: 'Jamie Cole', status: 'paid' },
+        { id: 'ORD-102', customer: 'Morgan Lee', status: 'shipped' },
+        { id: 'ORD-103', customer: 'Taylor Reed', status: 'paid' },
+      ];
+
+      const tbody = document.querySelector('#orders-table tbody');
+      const summary = document.getElementById('summary');
+      const form = document.getElementById('orders-filter-form');
+
+      function render(filteredRows) {
+        tbody.innerHTML = filteredRows
+          .map(
+            (row) => `
+              <tr>
+                <td>${row.id}</td>
+                <td>${row.customer}</td>
+                <td>${row.status}</td>
+              </tr>
+            `,
+          )
+          .join('');
+        summary.textContent = `Showing ${filteredRows.length} results.`;
+      }
+
+      form.addEventListener('submit', (event) => {
+        event.preventDefault();
+        const query = document.getElementById('search').value.toLowerCase();
+        const status = document.getElementById('status').value.toLowerCase();
+
+        const filtered = rows.filter((row) => {
+          const matchesQuery =
+            !query || row.id.toLowerCase().includes(query) || row.customer.toLowerCase().includes(query);
+          const matchesStatus = !status || row.status === status;
+          return matchesQuery && matchesStatus;
+        });
+
+        render(filtered);
+      });
+
+      render(rows);
+    </script>
+  </body>
+</html>

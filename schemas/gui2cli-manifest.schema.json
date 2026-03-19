@@ -1,0 +1,162 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gui2cli.dev/schemas/gui2cli-manifest.schema.json",
+  "title": "GUI2CLI Manifest",
+  "type": "object",
+  "required": ["schemaVersion", "generatedAt", "page", "pageState", "commands", "warnings"],
+  "properties": {
+    "schemaVersion": { "type": "string" },
+    "generatedAt": { "type": "string", "format": "date-time" },
+    "page": {
+      "type": "object",
+      "required": ["url", "title"],
+      "properties": {
+        "url": { "type": "string" },
+        "title": { "type": "string" }
+      }
+    },
+    "pageState": {
+      "type": "object",
+      "required": [
+        "url",
+        "title",
+        "formsVisible",
+        "modalOpen",
+        "authenticatedGuess",
+        "availableCommands",
+        "visibleTables",
+        "visibleDialogs"
+      ],
+      "properties": {
+        "url": { "type": "string" },
+        "title": { "type": "string" },
+        "formsVisible": { "type": "array", "items": { "type": "string" } },
+        "modalOpen": { "type": "boolean" },
+        "authenticatedGuess": {
+          "type": "string",
+          "enum": ["authenticated", "unauthenticated", "unknown"]
+        },
+        "navigationContext": { "type": "string" },
+        "availableCommands": { "type": "array", "items": { "type": "string" } },
+        "visibleTables": { "type": "integer", "minimum": 0 },
+        "visibleDialogs": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "commands": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "description",
+          "intent",
+          "parameters",
+          "steps",
+          "preconditions",
+          "postconditions",
+          "returns",
+          "confirmationRequired",
+          "confidence",
+          "warnings"
+        ],
+        "properties": {
+          "name": { "type": "string" },
+          "description": { "type": "string" },
+          "intent": { "type": "string" },
+          "entity": { "type": "string" },
+          "parameters": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "required": ["name", "type", "required", "description", "sourceElementId"],
+              "properties": {
+                "name": { "type": "string" },
+                "type": { "type": "string", "enum": ["string", "number", "boolean", "enum"] },
+                "required": { "type": "boolean" },
+                "description": { "type": "string" },
+                "enumValues": { "type": "array", "items": { "type": "string" } },
+                "sourceElementId": { "type": "string" }
+              }
+            }
+          },
+          "steps": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["type", "targetElementId", "selectorStrategies", "description"],
+              "properties": {
+                "type": { "type": "string", "enum": ["fill", "select", "toggle", "click", "extract"] },
+                "targetElementId": { "type": "string" },
+                "selectorStrategies": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": ["kind", "value", "priority", "source"],
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "enum": ["test_id", "aria_label", "label", "name", "id", "text", "href", "dom_path"]
+                      },
+                      "value": { "type": "string" },
+                      "priority": { "type": "integer", "minimum": 0 },
+                      "source": { "type": "string" }
+                    }
+                  }
+                },
+                "parameterName": { "type": "string" },
+                "value": {
+                  "oneOf": [{ "type": "string" }, { "type": "boolean" }]
+                },
+                "description": { "type": "string" }
+              }
+            }
+          },
+          "preconditions": { "type": "array", "items": { "type": "string" } },
+          "postconditions": { "type": "array", "items": { "type": "string" } },
+          "returns": {
+            "type": "object",
+            "required": ["type", "properties"],
+            "properties": {
+              "type": { "const": "object" },
+              "properties": { "type": "object" },
+              "required": { "type": "array", "items": { "type": "string" } }
+            }
+          },
+          "confirmationRequired": { "type": "boolean" },
+          "confidence": {
+            "type": "object",
+            "required": ["score", "reasons"],
+            "properties": {
+              "score": { "type": "number", "minimum": 0, "maximum": 1 },
+              "reasons": { "type": "array", "items": { "type": "string" } }
+            }
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["code", "message", "level"],
+              "properties": {
+                "code": { "type": "string" },
+                "message": { "type": "string" },
+                "level": { "type": "string", "enum": ["info", "warning", "error"] }
+              }
+            }
+          }
+        }
+      }
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["code", "message", "level"],
+        "properties": {
+          "code": { "type": "string" },
+          "message": { "type": "string" },
+          "level": { "type": "string", "enum": ["info", "warning", "error"] }
+        }
+      }
+    }
+  }
+}
